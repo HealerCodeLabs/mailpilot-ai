@@ -38,3 +38,24 @@ def fetch_latest_emails(service, max_results=20):
             "date": msg_data.get("internalDate")
         })
     return emails
+
+from googleapiclient.errors import HttpError
+from email.mime.text import MIMEText
+import base64
+
+def create_gmail_draft(service, to_email: str, subject: str, body: str):
+    """Create a Gmail draft without sending"""
+    message = MIMEText(body)
+    message['to'] = to_email
+    message['subject'] = subject
+    raw_message = base64.urlsafe_b64encode(message.as_bytes()).decode()
+
+    try:
+        draft = service.users().drafts().create(
+            userId="me",
+            body={"message": {"raw": raw_message}}
+        ).execute()
+        return draft
+    except HttpError as error:
+        print(f"An error occurred: {error}")
+        return None
