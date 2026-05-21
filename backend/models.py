@@ -2,6 +2,7 @@
 from sqlalchemy import Column, Integer, String, Text, TIMESTAMP
 from backend.database import Base
 from sqlalchemy.sql import func
+from sqlalchemy import ForeignKey
 
 class Emails(Base):
     __tablename__ = "emails"
@@ -14,3 +15,22 @@ class Emails(Base):
     body = Column(Text, nullable=True)
     date = Column(TIMESTAMP, nullable=True)
     fetched_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
+
+class GmailAccounts(Base):
+    __tablename__ = "gmail_accounts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, nullable=False)
+    access_token = Column(String, nullable=False)
+    refresh_token = Column(String, nullable=False)
+    token_expiry = Column(TIMESTAMP(timezone=True), nullable=False)
+    created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
+    updated_at = Column(TIMESTAMP(timezone=True), server_default=func.now(), onupdate=func.now())
+
+class EmailSummaries(Base):
+    __tablename__ = "email_summaries"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email_id = Column(Integer, ForeignKey("emails.id"), nullable=False)
+    summary_text = Column(Text, nullable=True)
+    created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
