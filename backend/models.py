@@ -43,3 +43,12 @@ class EmailClassifications(Base):
     category = Column(String, nullable=True)
     confidence_score = Column(String, nullable=True)
     created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
+
+class AiDrafts(Base):
+    __tablename__ = "ai_drafts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email_id = Column(Integer, ForeignKey("emails.id"), nullable=False)
+    draft_text = Column(Text, nullable=True)
+    status = Column(String, default="pending")  # pending, approved, sent
+    created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())

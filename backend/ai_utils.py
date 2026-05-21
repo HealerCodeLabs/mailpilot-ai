@@ -42,7 +42,7 @@ def classify_email(text: str) -> dict:
     """
 
     response = openai.ChatCompletion.create(
-        model="gpt-4",
+        model=LLM_MODEL,
         messages=[{"role": "system", "content": "You are an email assistant."},
                   {"role": "user", "content": prompt}],
         temperature=0
@@ -57,3 +57,18 @@ def classify_email(text: str) -> dict:
         classification = {"category": "Other", "confidence": "Low"}
     
     return classification
+
+def generate_reply_draft(email_subject: str, email_body: str) -> str:
+    """Generate a polite and concise reply draft to the given email."""
+    text = f"Subject: {email_subject}\n\n{email_body}"
+    response = openai.ChatCompletion.create(
+        model=LLM_MODEL,
+        messages=[
+            {"role": "system", "content": "You are a helpful email assistant."},
+            {"role": "user", "content": f"Generate a polite and concise reply draft for this email:\n\n{text}"}
+        ],
+        temperature=0.4,
+        max_tokens=300
+    )
+    draft = response.choices[0].message["content"]
+    return draft.strip()
